@@ -3,25 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8fa" />
+    <meta name="theme-color" content="#fbf8f5" />
     <title>Mentions légales — Angélique Cornolle</title>
     <style>
-      :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172033; background: #f7f8fa; font-synthesis: none; text-rendering: optimizeLegibility; }
+      :root { --primary: #654b45; --accent: #eadccd; --canvas: #fbf8f5; font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: var(--canvas); font-synthesis: none; text-rendering: optimizeLegibility; }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("./fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
       * { box-sizing: border-box; }
       body { margin: 0; min-width: 320px; }
-      :focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
+      :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
       .skip { position: absolute; left: 1rem; top: -5rem; padding: .8rem 1rem; border-radius: .75rem; background: white; color: #172033; }
       .skip:focus { top: 1rem; }
       .bar { border-bottom: 1px solid #dfe3eb; background: #fff; }
       .bar-inner, main, footer { width: min(880px, 100%); margin: 0 auto; padding: 1rem 1.25rem; }
       .bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-      a { color: #312e81; font-weight: 650; }
+      a { color: var(--primary); font-weight: 650; }
       .brand { display: flex; align-items: center; gap: .7rem; color: #111827; text-decoration: none; }
-      .mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .8rem; background: #1e1b4b; color: white; }
+      .mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .8rem; background: var(--primary); color: white; }
       main { padding-top: 3rem; padding-bottom: 3rem; }
       .card { padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid #e0e4eb; border-radius: 1.5rem; background: #fff; box-shadow: 0 8px 26px rgb(22 29 48 / 5%); }
       h1 { margin: 0 0 1.5rem; color: #111827; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.045em; }
-      h2 { margin: 1.8rem 0 .45rem; color: #111827; font-size: 1.1rem; }
+      h2 { margin: 1.8rem 0 .45rem; color: #111827; font-size: 1.1rem; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: .2em; text-underline-offset: .2em; }
       p { margin: .4rem 0; color: #4b5563; line-height: 1.7; overflow-wrap: anywhere; }
       footer { color: #626b7d; font-size: .85rem; }
       @media (max-width: 520px) { .bar-inner { align-items: flex-start; flex-direction: column; } main { padding-top: 1.5rem; } }

@@ -3,34 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8fa" />
+    <meta name="theme-color" content="#fbf8f5" />
     <title>Administration du CV — Angélique Cornolle</title>
     <style>
       :root {
         color-scheme: light;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --primary: #654b45;
+        --primary-soft: #795a52;
+        --accent: #eadccd;
+        --canvas: #fbf8f5;
+        font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
         color: #172033;
-        background: #f7f8fa;
+        background: var(--canvas);
         font-synthesis: none;
         text-rendering: optimizeLegibility;
       }
 
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url("./fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+        unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+      }
       * { box-sizing: border-box; }
       body { margin: 0; min-width: 320px; }
       button, input, textarea { font: inherit; }
-      a { color: #312e81; }
+      a { color: var(--primary); }
       button, a, input, textarea { outline-offset: 3px; }
-      :focus-visible { outline: 3px solid #4f46e5; }
+      :focus-visible { outline: 3px solid var(--primary); }
       .skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: .8rem 1rem; border-radius: .75rem; background: white; color: #172033; }
       .skip:focus { top: 1rem; }
       .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem max(1rem, calc((100% - 1440px) / 2)); border-bottom: 1px solid #dfe3eb; background: rgb(255 255 255 / 96%); backdrop-filter: blur(12px); }
       .brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; color: #111827; text-decoration: none; }
-      .brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .8rem; background: #1e1b4b; color: white; }
+      .brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .8rem; background: var(--primary); color: white; }
       .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
       .button { display: inline-flex; min-height: 2.65rem; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .85rem; border: 1px solid #cbd1dc; border-radius: 999px; background: white; color: #1f2937; font-size: .83rem; font-weight: 700; text-decoration: none; cursor: pointer; }
-      .button:hover { background: #f1f3f8; }
-      .button.primary { border-color: #1e1b4b; background: #1e1b4b; color: white; }
-      .button.primary:hover { background: #312e81; }
+      .button:hover { background: var(--accent); }
+      .button.primary { border-color: var(--primary); background: var(--primary); color: white; }
+      .button.primary:hover { background: #503a35; }
       .button:disabled { opacity: .5; cursor: not-allowed; }
       .page { width: min(1440px, 100%); margin: 0 auto; padding: 1.5rem; }
       .intro { margin-bottom: 1.25rem; }
@@ -53,22 +72,28 @@
       .field label { color: #394255; font-size: .82rem; font-weight: 700; }
       .field input, .field textarea { width: 100%; min-width: 0; padding: .7rem .75rem; border: 1px solid #cbd1dc; border-radius: .7rem; background: white; color: #172033; }
       .field textarea { min-height: 6rem; resize: vertical; line-height: 1.5; }
-      .field input:focus, .field textarea:focus { border-color: #4f46e5; outline: 2px solid #c7d2fe; }
+      .field input:focus, .field textarea:focus { border-color: var(--primary); outline: 2px solid var(--accent); }
+      .translation-pair { display: grid; gap: .6rem; }
       .photo-row, .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
-      .photo-preview { width: 5rem; height: 5rem; border-radius: 1rem; object-fit: cover; background: #e9eaf4; }
+      .photo-preview { width: 5rem; height: 5rem; border-radius: 1rem; object-fit: cover; background: var(--accent); }
       .photo-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
       .list { display: grid; gap: .8rem; }
       .item { display: grid; gap: .75rem; padding: .9rem; border: 1px solid #e3e6ed; border-radius: .9rem; background: #fafbfc; }
       .item-controls { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; }
       .item-controls button { min-width: 2.4rem; min-height: 2.3rem; border: 1px solid #ccd2dd; border-radius: .65rem; background: white; color: #20283a; font-weight: 800; cursor: pointer; }
-      .item-controls button:hover { background: #eef0f6; }
+      .item-controls button:hover { background: var(--accent); }
       .preview { position: sticky; top: 5.3rem; max-height: calc(100vh - 6.5rem); overflow: auto; }
       .preview-body { padding: 1rem 1.25rem 1.5rem; }
-      .cv-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem; border: 1px solid #e1e5ed; border-radius: 1.2rem; background: #fff; }
-      .cv-hero h2 { margin: .35rem 0; color: #111827; font-size: 1.5rem; letter-spacing: -.04em; }
-      .cv-hero p { margin: .25rem 0; color: #4b5563; line-height: 1.5; }
-      .cv-hero .role { color: #312e81; font-weight: 750; }
-      .cv-avatar { display: grid; width: 4.2rem; height: 4.2rem; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 1rem; background: #1e1b4b; color: white; font-size: 1.2rem; font-weight: 800; }
+      .cv-hero { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; padding: 1rem; border: 1px solid #e1e5ed; border-radius: 1.2rem; background: #fff; }
+      .cv-hero-media { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: .55rem; }
+      .cv-hero h2 { margin: .25rem 0; color: #111827; font-size: 1.3rem; letter-spacing: -.035em; }
+      .cv-hero p { margin: .2rem 0; color: #4b5563; line-height: 1.45; }
+      .cv-hero .role { color: var(--primary); font-weight: 750; }
+      .cv-hero-links { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+      .cv-hero-link { padding: .35rem .6rem; border: 1px solid #cbd1dc; border-radius: 99px; color: #1f2937; font-size: .75rem; font-weight: 700; }
+      .cv-hero-link.primary { border-color: var(--primary); background: var(--primary); color: white; }
+      .cv-hero .availability { display: inline-block; max-width: 100%; margin: 0; padding: .4rem .65rem; border: 2px solid var(--primary-soft); border-radius: .65rem; background: var(--accent); color: var(--primary-soft); font-size: .8rem; font-weight: 800; }
+      .cv-avatar { display: grid; width: 4.5rem; height: 4.5rem; flex: 0 0 auto; place-items: center; overflow: hidden; border: 3px solid var(--accent); border-radius: 1rem; background: var(--primary); color: white; font-size: 1.2rem; font-weight: 800; }
       .cv-avatar img { width: 100%; height: 100%; object-fit: cover; }
       .cv-section { margin-top: 1.2rem; }
       .cv-section h3 { margin: 0 0 .55rem; padding-bottom: .4rem; border-bottom: 1px solid #dfe3eb; color: #111827; font-size: 1rem; }
@@ -80,17 +105,25 @@
       .preview-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
       .tag { padding: .35rem .65rem; border: 1px solid #d7dce5; border-radius: 99px; color: #253047; font-size: .8rem; font-weight: 650; }
       .preview-skill-groups { display: grid; gap: .65rem; }
-      .preview-skill-group { padding: .7rem; border: 1px solid #dfe3eb; border-radius: .8rem; background: #f8fafc; }
-      .preview-skill-group h4 { margin: 0 0 .5rem; color: #312e81; font-size: .82rem; }
+      .preview-skill-group { padding: .7rem; border: 1px solid var(--accent); border-radius: .8rem; background: #f4ece4; }
+      .preview-skill-group h4 { margin: 0 0 .5rem; color: var(--primary); font-size: .82rem; }
       .preview-language-groups { display: grid; gap: .65rem; }
-      .preview-language-group { padding: .7rem; border: 1px solid #dfe3eb; border-radius: .8rem; background: #f8fafc; }
-      .preview-language-group h4 { margin: 0 0 .5rem; color: #312e81; font-size: .82rem; }
-      .preview-language-meter { height: 4px; overflow: hidden; border-radius: 99px; background: #e0e5ef; }
-      .preview-language-meter span { display: block; height: 100%; border-radius: inherit; background: #4f46e5; }
+      .preview-language-group { padding: .7rem; border: 1px solid var(--accent); border-radius: .8rem; background: #f4ece4; }
+      .preview-language-group h4 { margin: 0 0 .5rem; color: var(--primary); font-size: .82rem; }
+      .preview-language-meter { height: 4px; overflow: hidden; border-radius: 99px; background: var(--accent); }
+      .preview-language-meter span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+      .preview-language-switch { display: flex; gap: .25rem; }
+      .preview-language-switch button { min-height: 2rem; padding: 0 .65rem; border: 1px solid #d7dce5; border-radius: 99px; background: white; color: #253047; font-weight: 700; cursor: pointer; }
+      .preview-language-switch button[aria-pressed="true"] { border-color: var(--primary); background: var(--accent); color: var(--primary); }
       .hidden { display: none !important; }
       .help { color: #6b7280; font-size: .8rem; line-height: 1.5; }
       @media (min-width: 1020px) {
         .workspace { grid-template-columns: minmax(0, 1.1fr) minmax(370px, .9fr); }
+        .cv-hero { flex-direction: row; align-items: stretch; }
+        .cv-hero-media { width: 6rem; flex: 0 0 6rem; justify-content: space-between; }
+        .cv-avatar { width: 6rem; height: 6rem; }
+        .cv-hero .availability { width: 100%; padding-inline: .25rem; text-align: center; font-size: .68rem; }
+        .translation-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 620px) {
         .topbar { align-items: flex-start; flex-direction: column; padding: .75rem 1rem; }
@@ -139,20 +172,24 @@
           <div class="panel-head">
             <h2 id="preview-title">Aperçu du CV</h2>
             <p>Contenu du brouillon, sans publication.</p>
+            <div class="preview-language-switch" role="group" aria-label="Langue de l’aperçu">
+              <button type="button" data-preview-language="fr" aria-pressed="true">FR</button>
+              <button type="button" data-preview-language="en" aria-pressed="false">EN</button>
+            </div>
           </div>
           <div class="preview-body" id="preview"></div>
         </aside>
       </div>
     </main>
     <script>
-      const STORAGE_KEY = 'angelique-cornolle-cv-draft-v1'
+      const STORAGE_KEY = 'angelique-cornolle-cv-draft-v2'
       const sourceScriptEnd = '<' + '/script>'
       const SOURCE_TEMPLATE = `<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8fa" />
+    <meta name="theme-color" content="#fbf8f5" />
     <title>CV en ligne</title>
   </head>
   <body>
@@ -169,6 +206,7 @@
       const importFile = document.querySelector('#import-file')
       const editorButtons = ['#export-button', '#publish-button'].map((selector) => document.querySelector(selector))
       let cvData = null
+      let previewLanguage = 'fr'
       let sourceHtml = null
       let saveNoticeTimer
       let openGroupTitles = new Set()
@@ -186,12 +224,36 @@
         return typeof value === 'string' ? value : ''
       }
 
+      function localizedText(value) {
+        return isRecord(value)
+          ? { fr: asText(value.fr), en: asText(value.en) }
+          : { fr: asText(value), en: '' }
+      }
+
+      function selectLanguage(value, language = previewLanguage) {
+        if (Array.isArray(value)) return value.map((item) => selectLanguage(item, language))
+        if (!isRecord(value)) return value
+        const keys = Object.keys(value)
+        if (keys.length && keys.every((key) => key === 'fr' || key === 'en')) {
+          return Object.hasOwn(value, language) ? asText(value[language]) : asText(value.fr)
+        }
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, selectLanguage(item, language)]))
+      }
+
       function asMonth(value, fieldName) {
         const month = asText(value)
         if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
           throw new Error(`Le champ « ${fieldName} » doit être au format mois/année.`)
         }
         return month
+      }
+
+      function asYearOrMonth(value, fieldName) {
+        const date = asText(value)
+        if (date && !/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(date)) {
+          throw new Error(`Le champ « ${fieldName} » doit être au format année ou mois/année.`)
+        }
+        return date
       }
 
       function validateData(value) {
@@ -202,59 +264,86 @@
           if (!Array.isArray(value[key])) throw new Error(`La section « ${key} » doit être une liste.`)
         }
         const next = structuredClone(value)
-        next.labels = isRecord(next.labels) ? next.labels : {}
-        next.labels.category = asText(next.labels.category) || 'Catégorie'
-        next.labels.obtained = asText(next.labels.obtained) || 'Obtenue en'
-        next.labels.certifications = asText(next.labels.certifications) || 'Certifications'
+        next.labels = Object.fromEntries(Object.entries(isRecord(next.labels) ? next.labels : {})
+          .map(([key, item]) => [key, localizedText(item)]))
+        const labelDefaults = {
+          category: ['Catégorie', 'Category'],
+          obtained: ['Obtenue en', 'Obtained in'],
+          certifications: ['Certifications', 'Certifications'],
+          languagePicker: ['Langue du CV', 'CV language'],
+          showFrench: ['Afficher le CV en français', 'Show the CV in French'],
+          showEnglish: ['Afficher le CV en anglais', 'Show the CV in English'],
+        }
+        for (const [key, [fr, en]] of Object.entries(labelDefaults)) {
+          next.labels[key] ||= { fr, en }
+        }
         delete next.labels.projects
         delete next.labels.projectsIntro
         delete next.labels.emptyProjects
         delete next.labels.emptyContact
         next.languageLevels = Array.isArray(next.languageLevels)
-          ? next.languageLevels.map(asText).filter(Boolean)
-          : ['Bilingue / natif', 'Courant', 'Professionnel', 'Intermédiaire', 'Notions', 'Débutant']
+          ? next.languageLevels.map(localizedText).filter((item) => item.fr || item.en)
+          : [
+              { fr: 'Bilingue / natif', en: 'Native / bilingual' },
+              { fr: 'Courant', en: 'Fluent' },
+              { fr: 'Professionnel', en: 'Professional' },
+              { fr: 'Intermédiaire', en: 'Intermediate' },
+              { fr: 'Notions', en: 'Basic knowledge' },
+              { fr: 'Débutant', en: 'Beginner' },
+            ]
         delete next.projects
-        for (const key of ['name', 'title', 'tagline', 'intro']) next.header[key] = asText(next.header[key])
-        next.header.links = Array.isArray(next.header.links) ? next.header.links.filter(isRecord).map((link) => ({ label: asText(link.label), href: asText(link.href) })) : []
+        for (const key of ['name', 'title', 'tagline', 'intro', 'availability']) next.header[key] = localizedText(next.header[key])
+        const legacyAvailability = next.header.intro.fr.match(/^(.*?\bje recherche actuellement un stage en développement international) de (.+?) à partir de (.+?)\.$/)
+        if (legacyAvailability) {
+          next.header.intro.fr = `${legacyAvailability[1]}.`
+          if (!next.header.availability.fr) {
+            next.header.availability.fr = `Disponible dès ${legacyAvailability[3]} · ${legacyAvailability[2]}`
+          }
+        }
+        next.header.links = Array.isArray(next.header.links) ? next.header.links.filter(isRecord).map((link) => ({ label: localizedText(link.label), href: asText(link.href) })) : []
         next.header.photo = isRecord(next.header.photo) ? next.header.photo : null
         if (next.header.photo && !/^data:image\/(?:jpeg|png|webp);base64,[a-z\d+/]+=*$/i.test(asText(next.header.photo.dataUrl))) {
           next.header.photo = null
         }
-        next.header.photo = next.header.photo ? { dataUrl: next.header.photo.dataUrl, alt: asText(next.header.photo.alt) } : null
-        next.profile.text = asText(next.profile.text)
+        next.header.photo = next.header.photo ? { dataUrl: next.header.photo.dataUrl, alt: localizedText(next.header.photo.alt) } : null
+        next.profile.text = localizedText(next.profile.text)
         next.experiences = next.experiences.filter(isRecord).map((item) => ({
-          title: asText(item.title),
-          organization: asText(item.organization),
+          title: localizedText(item.title),
+          organization: localizedText(item.organization),
           startDate: asMonth(item.startDate, 'date de début'),
           endDate: asMonth(item.endDate, 'date de fin'),
-          location: asText(item.location),
-          description: asText(item.description),
+          location: localizedText(item.location),
+          description: localizedText(item.description),
         }))
         next.education = next.education.filter(isRecord).map((item) => ({
-          degree: asText(item.degree),
-          institution: asText(item.institution),
-          startDate: asMonth(item.startDate, 'date de début'),
-          endDate: asMonth(item.endDate, 'date de fin'),
-          location: asText(item.location),
-          description: asText(item.description),
+          degree: localizedText(item.degree),
+          institution: localizedText(item.institution),
+          startDate: asYearOrMonth(item.startDate, 'date de début'),
+          endDate: asYearOrMonth(item.endDate, 'date de fin'),
+          location: localizedText(item.location),
+          description: localizedText(item.description),
         }))
         next.skills = next.skills.filter(isRecord).map((item) => ({
-          name: asText(item.name),
-          category: asText(item.category),
-          level: asText(item.level) === 'À préciser' ? '' : asText(item.level),
+          name: localizedText(item.name),
+          category: localizedText(item.category),
+          level: localizedText(item.level),
         }))
         next.languages = next.languages.map((item) => typeof item === 'string'
-          ? { name: item, level: '' }
-          : { name: asText(item.name), level: asText(item.level) })
+          ? { name: localizedText(item), level: localizedText('') }
+          : { name: localizedText(item.name), level: localizedText(item.level) })
         next.certifications = Array.isArray(next.certifications) ? next.certifications.filter(isRecord).map((item) => ({
-          name: asText(item.name),
-          organization: asText(item.organization),
+          name: localizedText(item.name),
+          organization: localizedText(item.organization),
           obtainedAt: asMonth(item.obtainedAt, 'date d’obtention'),
         })) : []
         next.contact = {
-          message: asText(next.contact.message),
+          message: localizedText(next.contact.message),
           email: asText(next.contact.email),
           phone: asText(next.contact.phone),
+          qrUrl: Object.hasOwn(next.contact, 'qrUrl') ? asText(next.contact.qrUrl) : 'https://TON-PSEUDO.github.io/mon-cv/',
+          qrAlt: Object.hasOwn(next.contact, 'qrAlt')
+            ? localizedText(next.contact.qrAlt)
+            : { fr: 'Code QR menant au CV en ligne d’Angélique Cornolle', en: 'QR code linking to Angélique Cornolle’s online CV' },
         }
         return next
       }
@@ -291,6 +380,17 @@
         return wrapper
       }
 
+      function makeLocalizedField(labelText, value, onChange, multiline = false) {
+        const wrapper = makeElement('div', 'translation-pair')
+        const translations = localizedText(value)
+        for (const language of ['fr', 'en']) {
+          wrapper.append(makeField(`${labelText} (${language.toUpperCase()})`, translations[language], (text) => {
+            onChange(language, text)
+          }, multiline))
+        }
+        return wrapper
+      }
+
       function makeButton(text, label, onClick, className = 'button') {
         const button = makeElement('button', className, text)
         button.type = 'button'
@@ -311,7 +411,7 @@
       function updateData(mutator, rerender = false) {
         mutator()
         saveDraft()
-        renderPreview()
+        renderPreview(cvData)
         if (rerender) renderEditor()
       }
 
@@ -341,12 +441,21 @@
             )
             card.append(controls)
             for (const field of fields) {
-              const fieldValue = typeof item === 'string' ? item : item[field.key]
-              card.append(makeField(field.label, fieldValue, (value) => {
-                if (typeof item === 'string') items[index] = value
-                else item[field.key] = value
-                updateData(() => assignItems(items))
-              }, field.multiline, field.type || 'text', field.suggestions || []))
+              if (field.localized) {
+                const fieldValue = field.root ? item : item[field.key]
+                card.append(makeLocalizedField(field.label, fieldValue, (language, value) => {
+                  const translations = field.root ? item : item[field.key]
+                  translations[language] = value
+                  updateData(() => assignItems(items))
+                }, field.multiline))
+              } else {
+                const fieldValue = typeof item === 'string' ? item : item[field.key]
+                card.append(makeField(field.label, fieldValue, (value) => {
+                  if (typeof item === 'string') items[index] = value
+                  else item[field.key] = value
+                  updateData(() => assignItems(items))
+                }, field.multiline, field.type || 'text', field.suggestions || []))
+              }
             }
             list.append(card)
           })
@@ -368,11 +477,12 @@
         for (const [key, label, multiline] of [
           ['name', 'Nom', false],
           ['title', 'Titre', false],
+          ['availability', 'Disponibilité', false],
           ['tagline', 'Phrase d’accroche', false],
           ['intro', 'Présentation courte', true],
         ]) {
-          header.append(makeField(label, cvData.header[key], (value) => {
-            cvData.header[key] = value
+          header.append(makeLocalizedField(label, cvData.header[key], (language, value) => {
+            cvData.header[key][language] = value
             updateData(() => {})
           }, multiline))
         }
@@ -383,7 +493,7 @@
           const image = document.createElement('img')
           image.className = 'photo-preview'
           image.src = cvData.header.photo.dataUrl
-          image.alt = cvData.header.photo.alt || 'Aperçu de la photo de profil'
+          image.alt = cvData.header.photo.alt.fr || 'Aperçu de la photo de profil'
           photoRow.append(image)
         }
         const photoActions = makeElement('div', 'photo-actions')
@@ -398,7 +508,7 @@
           if (!file) return
           try {
             const dataUrl = await resizeImage(file)
-            cvData.header.photo = { dataUrl, alt: cvData.header.name }
+            cvData.header.photo = { dataUrl, alt: structuredClone(cvData.header.name) }
             updateData(() => {}, true)
             setStatus('Photo réduite et enregistrée dans le brouillon.', 'success')
           } catch (error) {
@@ -414,72 +524,104 @@
         }
         photoRow.append(photoActions)
         photoArea.append(photoRow, makeElement('span', 'help', 'Formats JPEG, PNG, WebP, GIF ou AVIF. La photo est redimensionnée avant d’être enregistrée dans les données du CV.'))
+        if (cvData.header.photo) {
+          photoArea.append(makeLocalizedField('Texte alternatif de la photo', cvData.header.photo.alt, (language, value) => {
+            cvData.header.photo.alt[language] = value
+            updateData(() => {})
+          }))
+        }
         header.append(photoArea)
         appendGroup('En-tête', header, true)
 
         const profile = makeElement('div', 'group-content')
-        profile.append(makeField('Texte du profil', cvData.profile.text, (value) => {
-          cvData.profile.text = value
+        profile.append(makeLocalizedField('Texte du profil', cvData.profile.text, (language, value) => {
+          cvData.profile.text[language] = value
           updateData(() => {})
         }, true))
         appendGroup('Profil', profile)
 
-        makeListEditor('Liens de l’en-tête', cvData.header.links, () => ({ label: '', href: '' }), [
-          { key: 'label', label: 'Libellé' },
+        makeListEditor('Liens de l’en-tête', cvData.header.links, () => ({ label: { fr: '', en: '' }, href: '' }), [
+          { key: 'label', label: 'Libellé', localized: true },
           { key: 'href', label: 'Adresse (URL, e-mail ou téléphone)' },
         ], (items) => { cvData.header.links = items })
-        makeListEditor('Expériences', cvData.experiences, () => ({ title: '', organization: '', startDate: '', endDate: '', location: '', description: '' }), [
-          { key: 'title', label: 'Poste / rôle' },
-          { key: 'organization', label: 'Organisation' },
+        makeListEditor('Expériences', cvData.experiences, () => ({
+          title: { fr: '', en: '' }, organization: { fr: '', en: '' }, startDate: '', endDate: '',
+          location: { fr: '', en: '' }, description: { fr: '', en: '' },
+        }), [
+          { key: 'title', label: 'Poste / rôle', localized: true },
+          { key: 'organization', label: 'Organisation', localized: true },
           { key: 'startDate', label: 'Date de début', type: 'month' },
           { key: 'endDate', label: 'Date de fin', type: 'month' },
-          { key: 'location', label: 'Lieu' },
-          { key: 'description', label: 'Description courte', multiline: true },
+          { key: 'location', label: 'Lieu', localized: true },
+          { key: 'description', label: 'Description courte', multiline: true, localized: true },
         ], (items) => { cvData.experiences = items })
-        makeListEditor('Formation', cvData.education, () => ({ degree: '', institution: '', startDate: '', endDate: '', location: '', description: '' }), [
-          { key: 'degree', label: 'Diplôme / formation' },
-          { key: 'institution', label: 'Établissement' },
-          { key: 'startDate', label: 'Date de début', type: 'month' },
-          { key: 'endDate', label: 'Date de fin', type: 'month' },
-          { key: 'location', label: 'Lieu' },
-          { key: 'description', label: 'Description courte', multiline: true },
+        makeListEditor('Formation', cvData.education, () => ({
+          degree: { fr: '', en: '' }, institution: { fr: '', en: '' }, startDate: '', endDate: '',
+          location: { fr: '', en: '' }, description: { fr: '', en: '' },
+        }), [
+          { key: 'degree', label: 'Diplôme / formation', localized: true },
+          { key: 'institution', label: 'Établissement', localized: true },
+          { key: 'startDate', label: 'Date de début (AAAA ou AAAA-MM)' },
+          { key: 'endDate', label: 'Date de fin (AAAA ou AAAA-MM)' },
+          { key: 'location', label: 'Lieu', localized: true },
+          { key: 'description', label: 'Description courte', multiline: true, localized: true },
         ], (items) => { cvData.education = items })
-        makeListEditor('Compétences', cvData.skills, () => ({ name: '', category: '', level: '' }), [
-          { key: 'name', label: 'Compétence' },
-          { key: 'category', label: 'Catégorie (ex. communication, outils informatiques, gestion)' },
-          { key: 'level', label: 'Niveau' },
+        makeListEditor('Compétences', cvData.skills, () => ({
+          name: { fr: '', en: '' }, category: { fr: '', en: '' }, level: { fr: '', en: '' },
+        }), [
+          { key: 'name', label: 'Compétence', localized: true },
+          { key: 'category', label: 'Catégorie (ex. communication, outils informatiques, gestion)', localized: true },
+          { key: 'level', label: 'Niveau', localized: true },
         ], (items) => { cvData.skills = items })
-        makeListEditor('Langues', cvData.languages, () => ({ name: '', level: '' }), [
-          { key: 'name', label: 'Langue' },
-          { key: 'level', label: 'Niveau de connaissance', suggestions: cvData.languageLevels },
+        makeListEditor('Langues', cvData.languages, () => ({ name: { fr: '', en: '' }, level: { fr: '', en: '' } }), [
+          { key: 'name', label: 'Langue', localized: true },
+          { key: 'level', label: 'Niveau de connaissance', localized: true },
         ], (items) => { cvData.languages = items })
-        makeListEditor('Certifications', cvData.certifications, () => ({ name: '', organization: '', obtainedAt: '' }), [
-          { key: 'name', label: 'Certification / programme' },
-          { key: 'organization', label: 'Organisme' },
+        makeListEditor('Niveaux linguistiques', cvData.languageLevels, () => ({ fr: '', en: '' }), [
+          { label: 'Niveau', localized: true, root: true },
+        ], (items) => { cvData.languageLevels = items })
+        makeListEditor('Certifications', cvData.certifications, () => ({
+          name: { fr: '', en: '' }, organization: { fr: '', en: '' }, obtainedAt: '',
+        }), [
+          { key: 'name', label: 'Certification / programme', localized: true },
+          { key: 'organization', label: 'Organisme', localized: true },
           { key: 'obtainedAt', label: 'Date d’obtention', type: 'month' },
         ], (items) => { cvData.certifications = items })
 
         const contact = makeElement('div', 'group-content')
-        for (const [key, label, multiline] of [
-          ['message', 'Message', true],
-          ['email', 'E-mail (facultatif)', false],
-          ['phone', 'Téléphone (facultatif)', false],
-        ]) {
-          contact.append(makeField(label, cvData.contact[key], (value) => {
-            cvData.contact[key] = value
-            updateData(() => {})
-          }, multiline, key === 'email' ? 'email' : 'text'))
-        }
+        contact.append(makeLocalizedField('Message', cvData.contact.message, (language, value) => {
+          cvData.contact.message[language] = value
+          updateData(() => {})
+        }, true))
+        for (const [key, label, type] of [
+          ['email', 'E-mail (facultatif)', 'email'],
+          ['phone', 'Téléphone (facultatif)', 'text'],
+          ['qrUrl', 'Adresse du QR code', 'url'],
+        ]) contact.append(makeField(label, cvData.contact[key], (value) => {
+          cvData.contact[key] = value
+          updateData(() => {})
+        }, false, type))
+        contact.append(makeLocalizedField('Texte alternatif du QR code', cvData.contact.qrAlt, (language, value) => {
+          cvData.contact.qrAlt[language] = value
+          updateData(() => {})
+        }))
         appendGroup('Contact', contact)
 
         const labels = makeElement('div', 'group-content')
         for (const [key, label] of [
-          ['profile', 'Profil'], ['experience', 'Expériences'], ['education', 'Formation'],
-          ['skills', 'Compétences'], ['languages', 'Langues'], ['certifications', 'Certifications'],
-          ['contact', 'Contact'],
+          ['navigation', 'Menu de navigation'], ['print', 'Bouton d’impression'], ['contactLink', 'Lien « Me contacter »'],
+          ['profile', 'Titre Profil'], ['experience', 'Titre Expériences'], ['education', 'Titre Formation'],
+          ['skills', 'Titre Compétences'], ['languages', 'Titre Langues'], ['certifications', 'Titre Certifications'],
+          ['contact', 'Titre Contact'], ['experienceIntro', 'Introduction Expériences'], ['educationIntro', 'Introduction Formation'],
+          ['skillsIntro', 'Introduction Compétences'], ['languagesIntro', 'Introduction Langues'], ['contactIntro', 'Introduction Contact'],
+          ['level', 'Libellé du niveau de compétence'], ['levelToSpecify', 'Niveau à préciser'],
+          ['footer', 'Pied de page'], ['legalNotice', 'Lien Mentions légales'], ['skipLink', 'Lien d’accès au contenu'],
+          ['category', 'Libellé Catégorie'], ['languageLevel', 'Libellé Niveau de langue'], ['obtained', 'Libellé date de certification'],
+          ['languagePicker', 'Nom accessible du sélecteur de langue'], ['showFrench', 'Nom accessible du bouton FR'],
+          ['showEnglish', 'Nom accessible du bouton EN'],
         ]) {
-          labels.append(makeField(`Titre de section — ${label}`, cvData.labels[key], (value) => {
-            cvData.labels[key] = value
+          labels.append(makeLocalizedField(label, cvData.labels[key], (language, value) => {
+            cvData.labels[key][language] = value
             updateData(() => {})
           }))
         }
@@ -501,9 +643,10 @@
       }
 
       function formatMonth(value) {
+        if (/^\d{4}$/.test(value || '')) return value
         const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || '')
         if (!match) return ''
-        return new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+        return new Intl.DateTimeFormat(previewLanguage === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' })
           .format(new Date(Number(match[1]), Number(match[2]) - 1, 1))
       }
 
@@ -528,13 +671,16 @@
       }
 
       function canonicalLanguageLevel(value, orderedLevels) {
-        const normalized = value.toLocaleLowerCase('fr-FR').trim()
-        const known = orderedLevels.find((item) => item.toLocaleLowerCase('fr-FR') === normalized)
+        const normalized = value.toLocaleLowerCase(previewLanguage).trim()
+        const known = orderedLevels.find((item) => item.toLocaleLowerCase(previewLanguage) === normalized)
         if (known) return known
-        const alias = ['bilingue', 'natif', 'natif / bilingue', 'bilingue/natif'].includes(normalized)
-          ? 'bilingue / natif'
+        const aliases = previewLanguage === 'en'
+          ? ['bilingual', 'native', 'native / bilingual', 'native/bilingual']
+          : ['bilingue', 'natif', 'natif / bilingue', 'bilingue/natif']
+        const alias = aliases.includes(normalized)
+          ? (previewLanguage === 'en' ? 'native / bilingual' : 'bilingue / natif')
           : ''
-        return orderedLevels.find((item) => item.toLocaleLowerCase('fr-FR') === alias) || value
+        return orderedLevels.find((item) => item.toLocaleLowerCase(previewLanguage) === alias) || value
       }
 
       function groupSkills(skills) {
@@ -546,13 +692,13 @@
             uncategorized.push(skill)
             continue
           }
-          const key = category.toLocaleLowerCase('fr-FR')
+          const key = category.toLocaleLowerCase(previewLanguage)
           const group = groups.get(key) || { category, skills: [] }
           group.skills.push(skill)
           groups.set(key, group)
         }
         return {
-          groups: [...groups.values()].sort((left, right) => left.category.localeCompare(right.category, 'fr-FR')),
+          groups: [...groups.values()].sort((left, right) => left.category.localeCompare(right.category, previewLanguage)),
           uncategorized,
         }
       }
@@ -564,16 +710,28 @@
         ].filter(Boolean).join(' · ')
       }
 
-      function renderPreview() {
-        if (!cvData) return
+      function educationYears(item) {
+        const startYear = (item.startDate || '').slice(0, 4)
+        const endYear = (item.endDate || '').slice(0, 4)
+        if (startYear && endYear) return `${startYear} – ${endYear}`
+        return startYear || endYear
+      }
+
+      function educationSortValue(item) {
+        for (const value of [item.startDate, item.endDate]) {
+          const match = /^(\d{4})(?:-(\d{2}))?$/.exec(value || '')
+          if (!match) continue
+          const month = match[2] ? Number(match[2]) : 1
+          if (month >= 1 && month <= 12) return Number(match[1]) * 12 + month
+        }
+        return Number.NEGATIVE_INFINITY
+      }
+
+      function renderPreview(data) {
+        if (!data) return
+        const cvData = selectLanguage(data, previewLanguage)
         previewElement.replaceChildren()
         const hero = makeElement('header', 'cv-hero')
-        const heroText = makeElement('div', '')
-        setText(heroText, 'p', '', cvData.header.tagline)
-        setText(heroText, 'h2', '', cvData.header.name)
-        setText(heroText, 'p', 'role', cvData.header.title)
-        setText(heroText, 'p', '', cvData.header.intro)
-        hero.append(heroText)
         const avatar = makeElement('div', 'cv-avatar')
         if (cvData.header.photo) {
           const image = document.createElement('img')
@@ -583,7 +741,22 @@
         } else {
           avatar.textContent = cvData.header.name.split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2)
         }
-        hero.append(avatar)
+        const heroMedia = makeElement('div', 'cv-hero-media')
+        heroMedia.append(avatar)
+        if (cvData.header.availability) setText(heroMedia, 'p', 'availability', cvData.header.availability)
+        hero.append(heroMedia)
+        const heroText = makeElement('div', '')
+        const headerLinks = makeElement('div', 'cv-hero-links')
+        headerLinks.append(makeElement('span', 'cv-hero-link primary', cvData.labels.contactLink))
+        cvData.header.links.forEach((link) => {
+          if (link.label) headerLinks.append(makeElement('span', 'cv-hero-link', link.label))
+        })
+        heroText.append(headerLinks)
+        if (cvData.header.tagline) setText(heroText, 'p', '', cvData.header.tagline)
+        setText(heroText, 'h2', '', cvData.header.name)
+        setText(heroText, 'p', 'role', cvData.header.title)
+        if (cvData.header.intro) setText(heroText, 'p', '', cvData.header.intro)
+        hero.append(heroText)
         previewElement.append(hero)
 
         const section = (title) => {
@@ -596,14 +769,21 @@
         const experiences = section(cvData.labels.experience)
         cvData.experiences.forEach((item) => previewCard(experiences, item.title, item.organization, [metadata(item), item.description].filter(Boolean).join(' · ')))
         const education = section(cvData.labels.education)
-        cvData.education.forEach((item) => previewCard(education, item.degree, item.institution, [metadata(item), item.description].filter(Boolean).join(' · ')))
+        const educationNewestFirst = cvData.education
+          .map((item, index) => ({ item, index }))
+          .sort((left, right) => educationSortValue(right.item) - educationSortValue(left.item) || left.index - right.index)
+          .map(({ item }) => item)
+        educationNewestFirst.forEach((item) => {
+          const educationMetadata = [educationYears(item), item.location].filter(Boolean).join(' · ')
+          previewCard(education, item.degree, item.institution, [educationMetadata, item.description].filter(Boolean).join(' · '))
+        })
         const skills = section(cvData.labels.skills)
         const skillGroups = groupSkills(cvData.skills)
         const skillGroupList = makeElement('div', 'preview-skill-groups')
         const appendSkillTags = (parent, items) => {
           const tags = makeElement('div', 'preview-tags')
           items.forEach((item) => {
-            const details = item.level ? ` — ${cvData.labels.level} : ${item.level}` : ''
+            const details = item.level ? ` — ${cvData.labels.level}${previewLanguage === 'en' ? ':' : ' :'} ${item.level}` : ''
             tags.append(makeElement('span', 'tag', `${item.name}${details}`))
           })
           parent.append(tags)
@@ -622,7 +802,7 @@
         languageGroups.groups.forEach(({ level, languages: items }) => {
           const group = makeElement('div', 'preview-language-group')
           setText(group, 'h4', '', level)
-          const rank = cvData.languageLevels.findIndex((item) => item.toLocaleLowerCase('fr-FR') === level.toLocaleLowerCase('fr-FR'))
+          const rank = cvData.languageLevels.findIndex((item) => item.toLocaleLowerCase(previewLanguage) === level.toLocaleLowerCase(previewLanguage))
           if (rank >= 0) {
             const meter = makeElement('div', 'preview-language-meter')
             const fill = document.createElement('span')
@@ -666,7 +846,7 @@
       function setData(value, message, persist = true) {
         cvData = validateData(value)
         renderEditor()
-        renderPreview()
+        renderPreview(cvData)
         editorButtons.forEach((button) => { button.disabled = false })
         if (persist) saveDraft()
         if (message) setStatus(message, 'success')
@@ -769,6 +949,15 @@
 
       document.querySelector('#export-button').addEventListener('click', () => {
         if (cvData) downloadFile('cv-data.json', 'application/json;charset=utf-8', serializedData())
+      })
+      document.querySelectorAll('[data-preview-language]').forEach((button) => {
+        button.addEventListener('click', () => {
+          previewLanguage = button.dataset.previewLanguage
+          document.querySelectorAll('[data-preview-language]').forEach((option) => {
+            option.setAttribute('aria-pressed', String(option === button))
+          })
+          renderPreview(cvData)
+        })
       })
       document.querySelector('#publish-button').addEventListener('click', publish)
       document.querySelector('#import-button').addEventListener('click', () => importFile.click())
