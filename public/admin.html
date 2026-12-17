@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>Administration du CV — Angélique Cornolle</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f7f8fa;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input, textarea { font: inherit; }
+      a { color: #312e81; }
+      button, a, input, textarea { outline-offset: 3px; }
+      :focus-visible { outline: 3px solid #4f46e5; }
+      .skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: .8rem 1rem; border-radius: .75rem; background: white; color: #172033; }
+      .skip:focus { top: 1rem; }
+      .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem max(1rem, calc((100% - 1440px) / 2)); border-bottom: 1px solid #dfe3eb; background: rgb(255 255 255 / 96%); backdrop-filter: blur(12px); }
+      .brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; color: #111827; text-decoration: none; }
+      .brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .8rem; background: #1e1b4b; color: white; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+      .button { display: inline-flex; min-height: 2.65rem; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .85rem; border: 1px solid #cbd1dc; border-radius: 999px; background: white; color: #1f2937; font-size: .83rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+      .button:hover { background: #f1f3f8; }
+      .button.primary { border-color: #1e1b4b; background: #1e1b4b; color: white; }
+      .button.primary:hover { background: #312e81; }
+      .button:disabled { opacity: .5; cursor: not-allowed; }
+      .page { width: min(1440px, 100%); margin: 0 auto; padding: 1.5rem; }
+      .intro { margin-bottom: 1.25rem; }
+      h1 { margin: 0; color: #111827; font-size: clamp(1.7rem, 3vw, 2.25rem); letter-spacing: -.04em; }
+      .intro p { max-width: 65ch; margin: .55rem 0 0; color: #586174; line-height: 1.65; }
+      .status { min-height: 2.8rem; margin: 1rem 0; padding: .7rem .9rem; border: 1px solid #d7dce5; border-radius: .85rem; background: white; color: #374151; font-size: .9rem; }
+      .status.error { border-color: #fecaca; background: #fff7f7; color: #991b1b; }
+      .status.success { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+      .workspace { display: grid; align-items: start; gap: 1.25rem; }
+      .panel { min-width: 0; border: 1px solid #e0e4eb; border-radius: 1.25rem; background: white; box-shadow: 0 8px 26px rgb(22 29 48 / 5%); }
+      .panel-head { padding: 1.2rem 1.25rem .3rem; }
+      .panel-head h2 { margin: 0; color: #111827; font-size: 1.1rem; }
+      .panel-head p { margin: .4rem 0 0; color: #626b7d; font-size: .88rem; line-height: 1.5; }
+      #sections { display: grid; gap: .8rem; padding: 1rem; }
+      details.group { overflow: hidden; border: 1px solid #e1e5ed; border-radius: 1rem; background: #fff; }
+      details.group > summary { padding: 1rem; color: #161d2e; font-weight: 800; cursor: pointer; }
+      details.group[open] > summary { border-bottom: 1px solid #e8ebf0; }
+      .group-content { display: grid; gap: .9rem; padding: 1rem; }
+      .field { display: grid; gap: .35rem; min-width: 0; }
+      .field label { color: #394255; font-size: .82rem; font-weight: 700; }
+      .field input, .field textarea { width: 100%; min-width: 0; padding: .7rem .75rem; border: 1px solid #cbd1dc; border-radius: .7rem; background: white; color: #172033; }
+      .field textarea { min-height: 6rem; resize: vertical; line-height: 1.5; }
+      .field input:focus, .field textarea:focus { border-color: #4f46e5; outline: 2px solid #c7d2fe; }
+      .photo-row, .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+      .photo-preview { width: 5rem; height: 5rem; border-radius: 1rem; object-fit: cover; background: #e9eaf4; }
+      .photo-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+      .list { display: grid; gap: .8rem; }
+      .item { display: grid; gap: .75rem; padding: .9rem; border: 1px solid #e3e6ed; border-radius: .9rem; background: #fafbfc; }
+      .item-controls { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; }
+      .item-controls button { min-width: 2.4rem; min-height: 2.3rem; border: 1px solid #ccd2dd; border-radius: .65rem; background: white; color: #20283a; font-weight: 800; cursor: pointer; }
+      .item-controls button:hover { background: #eef0f6; }
+      .preview { position: sticky; top: 5.3rem; max-height: calc(100vh - 6.5rem); overflow: auto; }
+      .preview-body { padding: 1rem 1.25rem 1.5rem; }
+      .cv-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem; border: 1px solid #e1e5ed; border-radius: 1.2rem; background: #fff; }
+      .cv-hero h2 { margin: .35rem 0; color: #111827; font-size: 1.5rem; letter-spacing: -.04em; }
+      .cv-hero p { margin: .25rem 0; color: #4b5563; line-height: 1.5; }
+      .cv-hero .role { color: #312e81; font-weight: 750; }
+      .cv-avatar { display: grid; width: 4.2rem; height: 4.2rem; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 1rem; background: #1e1b4b; color: white; font-size: 1.2rem; font-weight: 800; }
+      .cv-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .cv-section { margin-top: 1.2rem; }
+      .cv-section h3 { margin: 0 0 .55rem; padding-bottom: .4rem; border-bottom: 1px solid #dfe3eb; color: #111827; font-size: 1rem; }
+      .cv-section p { margin: .3rem 0; color: #4b5563; font-size: .88rem; line-height: 1.55; white-space: pre-wrap; }
+      .preview-list { display: grid; gap: .65rem; }
+      .preview-card { padding: .75rem; border: 1px solid #e2e5eb; border-radius: .8rem; background: #fff; }
+      .preview-card strong { display: block; color: #172033; font-size: .9rem; }
+      .preview-card span { display: block; margin-top: .2rem; color: #4b5563; font-size: .82rem; line-height: 1.45; }
+      .preview-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+      .tag { padding: .35rem .65rem; border: 1px solid #d7dce5; border-radius: 99px; color: #253047; font-size: .8rem; font-weight: 650; }
+      .preview-skill-groups { display: grid; gap: .65rem; }
+      .preview-skill-group { padding: .7rem; border: 1px solid #dfe3eb; border-radius: .8rem; background: #f8fafc; }
+      .preview-skill-group h4 { margin: 0 0 .5rem; color: #312e81; font-size: .82rem; }
+      .preview-language-groups { display: grid; gap: .65rem; }
+      .preview-language-group { padding: .7rem; border: 1px solid #dfe3eb; border-radius: .8rem; background: #f8fafc; }
+      .preview-language-group h4 { margin: 0 0 .5rem; color: #312e81; font-size: .82rem; }
+      .preview-language-meter { height: 4px; overflow: hidden; border-radius: 99px; background: #e0e5ef; }
+      .preview-language-meter span { display: block; height: 100%; border-radius: inherit; background: #4f46e5; }
+      .hidden { display: none !important; }
+      .help { color: #6b7280; font-size: .8rem; line-height: 1.5; }
+      @media (min-width: 1020px) {
+        .workspace { grid-template-columns: minmax(0, 1.1fr) minmax(370px, .9fr); }
+      }
+      @media (max-width: 620px) {
+        .topbar { align-items: flex-start; flex-direction: column; padding: .75rem 1rem; }
+        .actions { width: 100%; justify-content: flex-start; }
+        .button { min-height: 2.5rem; padding-inline: .7rem; font-size: .78rem; }
+        .page { padding: 1rem; }
+        .preview { position: static; max-height: none; }
+      }
+      @media print {
+        .topbar, .editor, .status, .intro { display: none !important; }
+        .page, .workspace, .preview { display: block; width: 100%; max-height: none; padding: 0; overflow: visible; }
+        .panel { border: 0; box-shadow: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#admin">Aller à l’administration</a>
+    <header class="topbar">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">AC</span><span>Administration du CV</span></a>
+      <nav class="actions" aria-label="Actions">
+        <a class="button" href="./index.html">Voir le CV</a>
+        <a class="button" href="./mentions-legales.html">Mentions légales</a>
+        <button class="button" id="load-source-button" type="button">Charger index.html</button>
+        <button class="button" id="export-button" type="button" disabled>Exporter JSON</button>
+        <button class="button" id="import-button" type="button">Importer JSON</button>
+        <button class="button primary" id="publish-button" type="button" disabled>Publier</button>
+        <input class="hidden" id="source-file" type="file" accept=".html,text/html" />
+        <input class="hidden" id="import-file" type="file" accept=".json,application/json" />
+      </nav>
+    </header>
+    <main class="page" id="admin">
+      <div class="intro">
+        <h1>Modifier le contenu du CV</h1>
+        <p>Les modifications sont enregistrées dans ce navigateur. Pour mettre le CV à jour, exporte le nouvel index.html et remplace le fichier à la racine du projet.</p>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Chargement des données du CV…</p>
+      <div class="workspace">
+        <section class="panel editor" aria-labelledby="editor-title">
+          <div class="panel-head">
+            <h2 id="editor-title">Éditeur</h2>
+            <p>Déplace les éléments avec les flèches. L’aperçu se met à jour pendant la saisie.</p>
+          </div>
+          <div id="sections"></div>
+        </section>
+        <aside class="panel preview" aria-labelledby="preview-title">
+          <div class="panel-head">
+            <h2 id="preview-title">Aperçu du CV</h2>
+            <p>Contenu du brouillon, sans publication.</p>
+          </div>
+          <div class="preview-body" id="preview"></div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      const STORAGE_KEY = 'angelique-cornolle-cv-draft-v1'
+      const sourceScriptEnd = '<' + '/script>'
+      const SOURCE_TEMPLATE = `<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>CV en ligne</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="application/json" id="cv-data">__CV_DATA__${sourceScriptEnd}
+    <script type="module" src="/src/main.js">${sourceScriptEnd}
+  </body>
+</html>
+`
+      const sectionsContainer = document.querySelector('#sections')
+      const statusElement = document.querySelector('#status')
+      const previewElement = document.querySelector('#preview')
+      const sourceFile = document.querySelector('#source-file')
+      const importFile = document.querySelector('#import-file')
+      const editorButtons = ['#export-button', '#publish-button'].map((selector) => document.querySelector(selector))
+      let cvData = null
+      let sourceHtml = null
+      let saveNoticeTimer
+      let openGroupTitles = new Set()
+
+      function setStatus(message, kind = '') {
+        statusElement.textContent = message
+        statusElement.className = `status ${kind}`.trim()
+      }
+
+      function isRecord(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value)
+      }
+
+      function asText(value) {
+        return typeof value === 'string' ? value : ''
+      }
+
+      function asMonth(value, fieldName) {
+        const month = asText(value)
+        if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+          throw new Error(`Le champ « ${fieldName} » doit être au format mois/année.`)
+        }
+        return month
+      }
+
+      function validateData(value) {
+        if (!isRecord(value) || !isRecord(value.header) || !isRecord(value.profile) || !isRecord(value.contact)) {
+          throw new Error('Le JSON doit contenir les sections header, profile et contact.')
+        }
+        for (const key of ['experiences', 'education', 'skills', 'languages']) {
+          if (!Array.isArray(value[key])) throw new Error(`La section « ${key} » doit être une liste.`)
+        }
+        const next = structuredClone(value)
+        next.labels = isRecord(next.labels) ? next.labels : {}
+        next.labels.category = asText(next.labels.category) || 'Catégorie'
+        next.labels.obtained = asText(next.labels.obtained) || 'Obtenue en'
+        next.labels.certifications = asText(next.labels.certifications) || 'Certifications'
+        delete next.labels.projects
+        delete next.labels.projectsIntro
+        delete next.labels.emptyProjects
+        delete next.labels.emptyContact
+        next.languageLevels = Array.isArray(next.languageLevels)
+          ? next.languageLevels.map(asText).filter(Boolean)
+          : ['Bilingue / natif', 'Courant', 'Professionnel', 'Intermédiaire', 'Notions', 'Débutant']
+        delete next.projects
+        for (const key of ['name', 'title', 'tagline', 'intro']) next.header[key] = asText(next.header[key])
+        next.header.links = Array.isArray(next.header.links) ? next.header.links.filter(isRecord).map((link) => ({ label: asText(link.label), href: asText(link.href) })) : []
+        next.header.photo = isRecord(next.header.photo) ? next.header.photo : null
+        if (next.header.photo && !/^data:image\/(?:jpeg|png|webp);base64,[a-z\d+/]+=*$/i.test(asText(next.header.photo.dataUrl))) {
+          next.header.photo = null
+        }
+        next.header.photo = next.header.photo ? { dataUrl: next.header.photo.dataUrl, alt: asText(next.header.photo.alt) } : null
+        next.profile.text = asText(next.profile.text)
+        next.experiences = next.experiences.filter(isRecord).map((item) => ({
+          title: asText(item.title),
+          organization: asText(item.organization),
+          startDate: asMonth(item.startDate, 'date de début'),
+          endDate: asMonth(item.endDate, 'date de fin'),
+          location: asText(item.location),
+          description: asText(item.description),
+        }))
+        next.education = next.education.filter(isRecord).map((item) => ({
+          degree: asText(item.degree),
+          institution: asText(item.institution),
+          startDate: asMonth(item.startDate, 'date de début'),
+          endDate: asMonth(item.endDate, 'date de fin'),
+          location: asText(item.location),
+          description: asText(item.description),
+        }))
+        next.skills = next.skills.filter(isRecord).map((item) => ({
+          name: asText(item.name),
+          category: asText(item.category),
+          level: asText(item.level) === 'À préciser' ? '' : asText(item.level),
+        }))
+        next.languages = next.languages.map((item) => typeof item === 'string'
+          ? { name: item, level: '' }
+          : { name: asText(item.name), level: asText(item.level) })
+        next.certifications = Array.isArray(next.certifications) ? next.certifications.filter(isRecord).map((item) => ({
+          name: asText(item.name),
+          organization: asText(item.organization),
+          obtainedAt: asMonth(item.obtainedAt, 'date d’obtention'),
+        })) : []
+        next.contact = {
+          message: asText(next.contact.message),
+          email: asText(next.contact.email),
+          phone: asText(next.contact.phone),
+        }
+        return next
+      }
+
+      function makeElement(tag, className, text) {
+        const element = document.createElement(tag)
+        if (className) element.className = className
+        if (text !== undefined) element.textContent = text
+        return element
+      }
+
+      function makeField(labelText, value, onChange, multiline = false, type = 'text', suggestions = []) {
+        const wrapper = makeElement('div', 'field')
+        const id = `field-${Math.random().toString(36).slice(2)}`
+        const label = makeElement('label', '', labelText)
+        label.htmlFor = id
+        const input = document.createElement(multiline ? 'textarea' : 'input')
+        input.id = id
+        if (!multiline) input.type = type
+        input.value = asText(value)
+        input.addEventListener('input', () => onChange(input.value))
+        wrapper.append(label, input)
+        if (!multiline && suggestions.length) {
+          const list = makeElement('datalist', '')
+          list.id = `${id}-suggestions`
+          suggestions.forEach((suggestion) => {
+            const option = document.createElement('option')
+            option.value = suggestion
+            list.append(option)
+          })
+          input.setAttribute('list', list.id)
+          wrapper.append(list)
+        }
+        return wrapper
+      }
+
+      function makeButton(text, label, onClick, className = 'button') {
+        const button = makeElement('button', className, text)
+        button.type = 'button'
+        button.setAttribute('aria-label', label)
+        button.addEventListener('click', onClick)
+        return button
+      }
+
+      function appendGroup(title, content, open = false) {
+        const details = makeElement('details', 'group')
+        details.open = open || openGroupTitles.has(title)
+        const summary = makeElement('summary', '', title)
+        details.append(summary, content)
+        sectionsContainer.append(details)
+        return content
+      }
+
+      function updateData(mutator, rerender = false) {
+        mutator()
+        saveDraft()
+        renderPreview()
+        if (rerender) renderEditor()
+      }
+
+      function makeListEditor(title, items, createItem, fields, assignItems) {
+        const container = makeElement('div', 'group-content')
+        const list = makeElement('div', 'list')
+        const renderItems = () => {
+          list.replaceChildren()
+          items.forEach((item, index) => {
+            const card = makeElement('article', 'item')
+            const controls = makeElement('div', 'item-controls')
+            controls.append(
+              makeButton('↑', `Déplacer ${title}, élément ${index + 1}, vers le haut`, () => {
+                if (index === 0) return
+                ;[items[index - 1], items[index]] = [items[index], items[index - 1]]
+                updateData(() => assignItems(items), true)
+              }),
+              makeButton('↓', `Déplacer ${title}, élément ${index + 1}, vers le bas`, () => {
+                if (index >= items.length - 1) return
+                ;[items[index + 1], items[index]] = [items[index], items[index + 1]]
+                updateData(() => assignItems(items), true)
+              }),
+              makeButton('Supprimer', `Supprimer ${title}, élément ${index + 1}`, () => {
+                items.splice(index, 1)
+                updateData(() => assignItems(items), true)
+              }),
+            )
+            card.append(controls)
+            for (const field of fields) {
+              const fieldValue = typeof item === 'string' ? item : item[field.key]
+              card.append(makeField(field.label, fieldValue, (value) => {
+                if (typeof item === 'string') items[index] = value
+                else item[field.key] = value
+                updateData(() => assignItems(items))
+              }, field.multiline, field.type || 'text', field.suggestions || []))
+            }
+            list.append(card)
+          })
+        }
+        renderItems()
+        const addButton = makeButton('Ajouter un élément', `Ajouter un élément à ${title}`, () => {
+          items.push(createItem())
+          updateData(() => assignItems(items), true)
+        })
+        container.append(list, addButton)
+        appendGroup(title, container)
+      }
+
+      function renderEditor() {
+        openGroupTitles = new Set([...sectionsContainer.querySelectorAll('details[open]')].map((details) => details.querySelector('summary').textContent))
+        sectionsContainer.replaceChildren()
+
+        const header = makeElement('div', 'group-content')
+        for (const [key, label, multiline] of [
+          ['name', 'Nom', false],
+          ['title', 'Titre', false],
+          ['tagline', 'Phrase d’accroche', false],
+          ['intro', 'Présentation courte', true],
+        ]) {
+          header.append(makeField(label, cvData.header[key], (value) => {
+            cvData.header[key] = value
+            updateData(() => {})
+          }, multiline))
+        }
+        const photoArea = makeElement('div', 'field')
+        photoArea.append(makeElement('span', '', 'Photo de profil'))
+        const photoRow = makeElement('div', 'photo-row')
+        if (cvData.header.photo) {
+          const image = document.createElement('img')
+          image.className = 'photo-preview'
+          image.src = cvData.header.photo.dataUrl
+          image.alt = cvData.header.photo.alt || 'Aperçu de la photo de profil'
+          photoRow.append(image)
+        }
+        const photoActions = makeElement('div', 'photo-actions')
+        const photoInput = document.createElement('input')
+        photoInput.type = 'file'
+        photoInput.accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif'
+        photoInput.className = 'hidden'
+        photoInput.setAttribute('aria-label', 'Choisir une photo')
+        const choosePhoto = makeButton('Choisir une photo', 'Choisir une photo de profil', () => photoInput.click())
+        photoInput.addEventListener('change', async () => {
+          const [file] = photoInput.files || []
+          if (!file) return
+          try {
+            const dataUrl = await resizeImage(file)
+            cvData.header.photo = { dataUrl, alt: cvData.header.name }
+            updateData(() => {}, true)
+            setStatus('Photo réduite et enregistrée dans le brouillon.', 'success')
+          } catch (error) {
+            setStatus(`Impossible de traiter la photo : ${error.message}`, 'error')
+          }
+        })
+        photoActions.append(choosePhoto, photoInput)
+        if (cvData.header.photo) {
+          photoActions.append(makeButton('Retirer la photo', 'Retirer la photo de profil', () => {
+            cvData.header.photo = null
+            updateData(() => {}, true)
+          }))
+        }
+        photoRow.append(photoActions)
+        photoArea.append(photoRow, makeElement('span', 'help', 'Formats JPEG, PNG, WebP, GIF ou AVIF. La photo est redimensionnée avant d’être enregistrée dans les données du CV.'))
+        header.append(photoArea)
+        appendGroup('En-tête', header, true)
+
+        const profile = makeElement('div', 'group-content')
+        profile.append(makeField('Texte du profil', cvData.profile.text, (value) => {
+          cvData.profile.text = value
+          updateData(() => {})
+        }, true))
+        appendGroup('Profil', profile)
+
+        makeListEditor('Liens de l’en-tête', cvData.header.links, () => ({ label: '', href: '' }), [
+          { key: 'label', label: 'Libellé' },
+          { key: 'href', label: 'Adresse (URL, e-mail ou téléphone)' },
+        ], (items) => { cvData.header.links = items })
+        makeListEditor('Expériences', cvData.experiences, () => ({ title: '', organization: '', startDate: '', endDate: '', location: '', description: '' }), [
+          { key: 'title', label: 'Poste / rôle' },
+          { key: 'organization', label: 'Organisation' },
+          { key: 'startDate', label: 'Date de début', type: 'month' },
+          { key: 'endDate', label: 'Date de fin', type: 'month' },
+          { key: 'location', label: 'Lieu' },
+          { key: 'description', label: 'Description courte', multiline: true },
+        ], (items) => { cvData.experiences = items })
+        makeListEditor('Formation', cvData.education, () => ({ degree: '', institution: '', startDate: '', endDate: '', location: '', description: '' }), [
+          { key: 'degree', label: 'Diplôme / formation' },
+          { key: 'institution', label: 'Établissement' },
+          { key: 'startDate', label: 'Date de début', type: 'month' },
+          { key: 'endDate', label: 'Date de fin', type: 'month' },
+          { key: 'location', label: 'Lieu' },
+          { key: 'description', label: 'Description courte', multiline: true },
+        ], (items) => { cvData.education = items })
+        makeListEditor('Compétences', cvData.skills, () => ({ name: '', category: '', level: '' }), [
+          { key: 'name', label: 'Compétence' },
+          { key: 'category', label: 'Catégorie (ex. communication, outils informatiques, gestion)' },
+          { key: 'level', label: 'Niveau' },
+        ], (items) => { cvData.skills = items })
+        makeListEditor('Langues', cvData.languages, () => ({ name: '', level: '' }), [
+          { key: 'name', label: 'Langue' },
+          { key: 'level', label: 'Niveau de connaissance', suggestions: cvData.languageLevels },
+        ], (items) => { cvData.languages = items })
+        makeListEditor('Certifications', cvData.certifications, () => ({ name: '', organization: '', obtainedAt: '' }), [
+          { key: 'name', label: 'Certification / programme' },
+          { key: 'organization', label: 'Organisme' },
+          { key: 'obtainedAt', label: 'Date d’obtention', type: 'month' },
+        ], (items) => { cvData.certifications = items })
+
+        const contact = makeElement('div', 'group-content')
+        for (const [key, label, multiline] of [
+          ['message', 'Message', true],
+          ['email', 'E-mail (facultatif)', false],
+          ['phone', 'Téléphone (facultatif)', false],
+        ]) {
+          contact.append(makeField(label, cvData.contact[key], (value) => {
+            cvData.contact[key] = value
+            updateData(() => {})
+          }, multiline, key === 'email' ? 'email' : 'text'))
+        }
+        appendGroup('Contact', contact)
+
+        const labels = makeElement('div', 'group-content')
+        for (const [key, label] of [
+          ['profile', 'Profil'], ['experience', 'Expériences'], ['education', 'Formation'],
+          ['skills', 'Compétences'], ['languages', 'Langues'], ['certifications', 'Certifications'],
+          ['contact', 'Contact'],
+        ]) {
+          labels.append(makeField(`Titre de section — ${label}`, cvData.labels[key], (value) => {
+            cvData.labels[key] = value
+            updateData(() => {})
+          }))
+        }
+        appendGroup('Titres des sections', labels)
+      }
+
+      function setText(parent, tag, className, text) {
+        const element = makeElement(tag, className, text)
+        parent.append(element)
+        return element
+      }
+
+      function previewCard(parent, title, subtitle, description) {
+        const card = makeElement('article', 'preview-card')
+        setText(card, 'strong', '', title)
+        if (subtitle) setText(card, 'span', '', subtitle)
+        if (description) setText(card, 'span', '', description)
+        parent.append(card)
+      }
+
+      function formatMonth(value) {
+        const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || '')
+        if (!match) return ''
+        return new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+          .format(new Date(Number(match[1]), Number(match[2]) - 1, 1))
+      }
+
+      function groupLanguages(languages, orderedLevels) {
+        const groups = new Map()
+        const unranked = []
+        for (const language of languages) {
+          const level = asText(language.level).trim()
+          if (!level) {
+            unranked.push(language.name)
+            continue
+          }
+          const canonical = canonicalLanguageLevel(level, orderedLevels)
+          groups.set(canonical, [...(groups.get(canonical) || []), language.name])
+        }
+        const known = orderedLevels.filter((level) => groups.has(level)).map((level) => ({ level, languages: groups.get(level) }))
+        const custom = [...groups.keys()]
+          .filter((level) => !orderedLevels.includes(level))
+          .sort((left, right) => left.localeCompare(right, 'fr-FR'))
+          .map((level) => ({ level, languages: groups.get(level) }))
+        return { groups: [...known, ...custom], unranked }
+      }
+
+      function canonicalLanguageLevel(value, orderedLevels) {
+        const normalized = value.toLocaleLowerCase('fr-FR').trim()
+        const known = orderedLevels.find((item) => item.toLocaleLowerCase('fr-FR') === normalized)
+        if (known) return known
+        const alias = ['bilingue', 'natif', 'natif / bilingue', 'bilingue/natif'].includes(normalized)
+          ? 'bilingue / natif'
+          : ''
+        return orderedLevels.find((item) => item.toLocaleLowerCase('fr-FR') === alias) || value
+      }
+
+      function groupSkills(skills) {
+        const groups = new Map()
+        const uncategorized = []
+        for (const skill of skills) {
+          const category = asText(skill.category).trim()
+          if (!category) {
+            uncategorized.push(skill)
+            continue
+          }
+          const key = category.toLocaleLowerCase('fr-FR')
+          const group = groups.get(key) || { category, skills: [] }
+          group.skills.push(skill)
+          groups.set(key, group)
+        }
+        return {
+          groups: [...groups.values()].sort((left, right) => left.category.localeCompare(right.category, 'fr-FR')),
+          uncategorized,
+        }
+      }
+
+      function metadata(item) {
+        return [
+          [formatMonth(item.startDate), formatMonth(item.endDate)].filter(Boolean).join(' – '),
+          item.location,
+        ].filter(Boolean).join(' · ')
+      }
+
+      function renderPreview() {
+        if (!cvData) return
+        previewElement.replaceChildren()
+        const hero = makeElement('header', 'cv-hero')
+        const heroText = makeElement('div', '')
+        setText(heroText, 'p', '', cvData.header.tagline)
+        setText(heroText, 'h2', '', cvData.header.name)
+        setText(heroText, 'p', 'role', cvData.header.title)
+        setText(heroText, 'p', '', cvData.header.intro)
+        hero.append(heroText)
+        const avatar = makeElement('div', 'cv-avatar')
+        if (cvData.header.photo) {
+          const image = document.createElement('img')
+          image.src = cvData.header.photo.dataUrl
+          image.alt = cvData.header.photo.alt || cvData.header.name
+          avatar.append(image)
+        } else {
+          avatar.textContent = cvData.header.name.split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2)
+        }
+        hero.append(avatar)
+        previewElement.append(hero)
+
+        const section = (title) => {
+          const container = makeElement('section', 'cv-section')
+          setText(container, 'h3', '', title)
+          previewElement.append(container)
+          return container
+        }
+        setText(section(cvData.labels.profile), 'p', '', cvData.profile.text)
+        const experiences = section(cvData.labels.experience)
+        cvData.experiences.forEach((item) => previewCard(experiences, item.title, item.organization, [metadata(item), item.description].filter(Boolean).join(' · ')))
+        const education = section(cvData.labels.education)
+        cvData.education.forEach((item) => previewCard(education, item.degree, item.institution, [metadata(item), item.description].filter(Boolean).join(' · ')))
+        const skills = section(cvData.labels.skills)
+        const skillGroups = groupSkills(cvData.skills)
+        const skillGroupList = makeElement('div', 'preview-skill-groups')
+        const appendSkillTags = (parent, items) => {
+          const tags = makeElement('div', 'preview-tags')
+          items.forEach((item) => {
+            const details = item.level ? ` — ${cvData.labels.level} : ${item.level}` : ''
+            tags.append(makeElement('span', 'tag', `${item.name}${details}`))
+          })
+          parent.append(tags)
+        }
+        skillGroups.groups.forEach(({ category, skills: items }) => {
+          const group = makeElement('div', 'preview-skill-group')
+          setText(group, 'h4', '', category)
+          appendSkillTags(group, items)
+          skillGroupList.append(group)
+        })
+        if (skillGroups.uncategorized.length) appendSkillTags(skillGroupList, skillGroups.uncategorized)
+        skills.append(skillGroupList)
+        const languages = section(cvData.labels.languages)
+        const languageGroups = groupLanguages(cvData.languages, cvData.languageLevels)
+        const languageGroupList = makeElement('div', 'preview-language-groups')
+        languageGroups.groups.forEach(({ level, languages: items }) => {
+          const group = makeElement('div', 'preview-language-group')
+          setText(group, 'h4', '', level)
+          const rank = cvData.languageLevels.findIndex((item) => item.toLocaleLowerCase('fr-FR') === level.toLocaleLowerCase('fr-FR'))
+          if (rank >= 0) {
+            const meter = makeElement('div', 'preview-language-meter')
+            const fill = document.createElement('span')
+            fill.style.width = `${Math.round(((cvData.languageLevels.length - rank) / cvData.languageLevels.length) * 100)}%`
+            meter.append(fill)
+            group.append(meter)
+          }
+          const tags = makeElement('div', 'preview-tags')
+          items.forEach((item) => tags.append(makeElement('span', 'tag', item)))
+          group.append(tags)
+          languageGroupList.append(group)
+        })
+        if (languageGroups.unranked.length) {
+          const unrankedTags = makeElement('div', 'preview-tags')
+          languageGroups.unranked.forEach((item) => unrankedTags.append(makeElement('span', 'tag', item)))
+          languageGroupList.append(unrankedTags)
+        }
+        languages.append(languageGroupList)
+        const certifications = section(cvData.labels.certifications)
+        cvData.certifications.forEach((item) => {
+          const date = formatMonth(item.obtainedAt)
+          previewCard(certifications, item.name, item.organization, date ? `${cvData.labels.obtained} ${date}` : '')
+        })
+        const contact = section(cvData.labels.contact)
+        if (cvData.contact.message) setText(contact, 'p', '', cvData.contact.message)
+        if (cvData.contact.email) setText(contact, 'p', '', cvData.contact.email)
+        if (cvData.contact.phone) setText(contact, 'p', '', cvData.contact.phone)
+      }
+
+      function saveDraft() {
+        if (!cvData) return
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cvData))
+          clearTimeout(saveNoticeTimer)
+          saveNoticeTimer = setTimeout(() => setStatus('Brouillon enregistré automatiquement dans ce navigateur.', 'success'), 700)
+        } catch (error) {
+          setStatus(`Le navigateur n’a pas pu enregistrer le brouillon : ${error.message}`, 'error')
+        }
+      }
+
+      function setData(value, message, persist = true) {
+        cvData = validateData(value)
+        renderEditor()
+        renderPreview()
+        editorButtons.forEach((button) => { button.disabled = false })
+        if (persist) saveDraft()
+        if (message) setStatus(message, 'success')
+      }
+
+      function getDataElement(html) {
+        const parsed = new DOMParser().parseFromString(html, 'text/html')
+        const block = parsed.querySelector('script#cv-data[type="application/json"]')
+        if (!block) throw new Error('Le fichier ne contient pas le bloc cv-data attendu.')
+        return { value: JSON.parse(block.textContent), block }
+      }
+
+      function getCleanSourceHtml(html) {
+        const source = html
+          .replace(/<script\b(?=[^>]*\bsrc=["']\/@vite\/client["'])[^>]*>[\s\S]*?<\/script\s*>\s*/i, '')
+          .replace(/(<script\b[^>]*\bsrc=["']\/src\/main\.js)\?[^"']*(["'][^>]*>)/i, '$1$2')
+        return /<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']\/src\/main\.js["'])[^>]*>/i.test(source)
+          && !source.includes('vite/modulepreload')
+          ? source
+          : null
+      }
+
+      async function loadSource() {
+        const sourceUrl = new URL('./index.html', window.location.href)
+        const response = await fetch(sourceUrl, { cache: 'no-store' })
+        if (!response.ok) throw new Error(`Impossible de lire index.html (HTTP ${response.status}).`)
+        const html = await response.text()
+        const parsed = getDataElement(html)
+        sourceHtml = getCleanSourceHtml(html)
+        setData(parsed.value, 'Données chargées depuis index.html.', false)
+        if (!sourceHtml) setStatus('CV chargé. À la publication, un index.html source propre sera généré sans scripts injectés par Vite.', 'success')
+      }
+
+      function serializedData() {
+        return JSON.stringify(cvData, null, 2)
+          .replace(/</g, '\\u003c')
+          .replace(/>/g, '\\u003e')
+          .replace(/&/g, '\\u0026')
+          .replace(/\u2028/g, '\\u2028')
+          .replace(/\u2029/g, '\\u2029')
+      }
+
+      function downloadFile(name, type, content) {
+        const blob = new Blob([content], { type })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = name
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+
+      function publish() {
+        const match = sourceHtml && sourceHtml.match(/<script\b(?=[^>]*\bid=["']cv-data["'])[^>]*>[\s\S]*?<\/script\s*>/i)
+        const cleanTemplate = sourceHtml && match
+          ? sourceHtml
+          : SOURCE_TEMPLATE.replace('__CV_DATA__', '{}')
+        const dataBlock = `<script type="application/json" id="cv-data">\n${serializedData()}\n${sourceScriptEnd}`
+        const output = match
+          ? sourceHtml.replace(match[0], dataBlock)
+          : cleanTemplate.replace(/<script\b(?=[^>]*\bid=["']cv-data["'])[^>]*>[\s\S]*?<\/script\s*>/i, dataBlock)
+        if (!output.includes('src="/src/main.js"') || output.includes('vite/modulepreload-polyfill')) {
+          setStatus('Publication annulée : le modèle ne correspond pas au fichier source Vite.', 'error')
+          return
+        }
+        downloadFile('index.html', 'text/html;charset=utf-8', output)
+        setStatus('index.html téléchargé. Place ce fichier à la racine du projet pour remplacer l’ancien.', 'success')
+      }
+
+      function resizeImage(file) {
+        return new Promise((resolve, reject) => {
+          if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) {
+            reject(new Error('choisis une image de moins de 15 Mo.'))
+            return
+          }
+          const objectUrl = URL.createObjectURL(file)
+          const image = new Image()
+          image.onload = () => {
+            const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight))
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+            const context = canvas.getContext('2d')
+            if (!context) {
+              URL.revokeObjectURL(objectUrl)
+              reject(new Error('le navigateur ne peut pas traiter cette image.'))
+              return
+            }
+            context.drawImage(image, 0, 0, canvas.width, canvas.height)
+            URL.revokeObjectURL(objectUrl)
+            resolve(canvas.toDataURL('image/jpeg', 0.82))
+          }
+          image.onerror = () => {
+            URL.revokeObjectURL(objectUrl)
+            reject(new Error('le fichier image est illisible.'))
+          }
+          image.src = objectUrl
+        })
+      }
+
+      document.querySelector('#export-button').addEventListener('click', () => {
+        if (cvData) downloadFile('cv-data.json', 'application/json;charset=utf-8', serializedData())
+      })
+      document.querySelector('#publish-button').addEventListener('click', publish)
+      document.querySelector('#import-button').addEventListener('click', () => importFile.click())
+      document.querySelector('#load-source-button').addEventListener('click', () => sourceFile.click())
+      importFile.addEventListener('change', async () => {
+        const [file] = importFile.files || []
+        if (!file) return
+        try {
+          setData(JSON.parse(await file.text()), 'Données JSON importées.')
+        } catch (error) {
+          setStatus(`Import refusé : ${error.message}`, 'error')
+        }
+        importFile.value = ''
+      })
+      sourceFile.addEventListener('change', async () => {
+        const [file] = sourceFile.files || []
+        if (!file) return
+        try {
+          const html = await file.text()
+          const parsed = getDataElement(html)
+          sourceHtml = getCleanSourceHtml(html)
+          setData(parsed.value, 'Données importées depuis le fichier source.')
+          if (!sourceHtml) setStatus('Données chargées. Le fichier choisi est compilé ; un modèle source sans scripts injectés sera utilisé à la publication.', 'success')
+        } catch (error) {
+          setStatus(`Chargement refusé : ${error.message}`, 'error')
+        }
+        sourceFile.value = ''
+      })
+
+      loadSource().then(() => {
+        try {
+          const savedDraft = localStorage.getItem(STORAGE_KEY)
+          if (savedDraft) setData(JSON.parse(savedDraft), 'Brouillon précédent restauré depuis ce navigateur.')
+          else saveDraft()
+        } catch (error) {
+          setStatus(`Le brouillon enregistré est illisible : ${error.message}`, 'error')
+        }
+      }).catch((error) => {
+        setStatus(`Chargement impossible : ${error.message} Tu peux charger index.html ou importer un fichier JSON.`, 'error')
+      })
+    </script>
+  </body>
+</html>

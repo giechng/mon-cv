@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
