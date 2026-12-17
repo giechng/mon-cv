@@ -3,7 +3,6 @@ import 'aos/dist/aos.css'
 import AOS from 'aos'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import QRCode from 'qrcode'
 import {
   Award,
   BriefcaseBusiness,
@@ -212,7 +211,7 @@ function safeHttpLink(value) {
   return ['https:', 'http:'].includes(new URL(href).protocol) ? href : ''
 }
 
-const qrCodeTarget = safeHttpLink(cv.contact.qrUrl)
+const linkedinTarget = safeHttpLink(cv.contact.linkedin)
 
 const navigationItems = [
   ['profile', labels.profile],
@@ -391,23 +390,10 @@ app.innerHTML = `
       ${sectionHeading(labels.contact, labels.contactIntro, Mail)}
       <div class="rounded-2xl bg-primary p-6 text-white print:border print:border-slate-300 print:bg-white print:text-slate-950 sm:p-8">
         ${cv.contact.message ? `<p class="text-base leading-7 text-white/90 print:text-slate-700">${escapeHtml(cv.contact.message)}</p>` : ''}
-        <div class="${qrCodeTarget ? 'grid gap-6 md:grid-cols-[minmax(0,1fr)_10rem] md:items-stretch print:grid-cols-[minmax(0,1fr)_10rem]' : ''}">
-          <div class="${qrCodeTarget ? 'md:h-28 md:justify-center md:gap-2 print:h-28 print:justify-center print:gap-2' : ''} flex flex-col">
-            ${cv.contact.email && safeLink(`mailto:${cv.contact.email}`) ? `<p class="mt-3 md:mt-0 print:mt-0"><a class="inline-flex max-w-full min-w-0 items-center gap-2 font-semibold text-white underline underline-offset-4 print:text-slate-950" href="${escapeHtml(safeLink(`mailto:${cv.contact.email}`))}">${iconMarkup(Mail, 'h-4 w-4 shrink-0')}<span class="min-w-0 break-all sm:break-normal">${escapeHtml(cv.contact.email)}</span></a></p>` : ''}
-          </div>
-          ${qrCodeTarget ? `
-            <div class="mt-6 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left md:mt-0 md:h-28 md:w-40 md:flex-col md:justify-center md:gap-1 md:text-center print:mt-0 print:h-28 print:w-40 print:flex-col print:justify-center print:gap-1 print:break-inside-avoid">
-              <a class="block shrink-0 rounded-xl bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href="${escapeHtml(qrCodeTarget)}">
-                <img class="h-36 w-36 md:h-24 md:w-24 print:h-24 print:w-24" id="contact-qr" alt="${escapeHtml(cv.contact.qrAlt)}" />
-              </a>
-              <p class="max-w-full break-all text-sm font-semibold text-white underline underline-offset-4 print:hidden md:hidden">
-                <a href="${escapeHtml(qrCodeTarget)}">${escapeHtml(qrCodeTarget)}</a>
-              </p>
-            </div>
-            <p class="hidden mt-3 text-sm text-white print:text-slate-950" id="qr-code-error" role="status" aria-live="polite"></p>
-          ` : ''}
+        <div class="mt-3 flex flex-col gap-2">
+          ${cv.contact.email && safeLink(`mailto:${cv.contact.email}`) ? `<p><a class="inline-flex max-w-full min-w-0 items-center gap-2 font-semibold text-white underline underline-offset-4 print:text-slate-950" href="${escapeHtml(safeLink(`mailto:${cv.contact.email}`))}">${iconMarkup(Mail, 'h-4 w-4 shrink-0')}<span class="min-w-0 break-all sm:break-normal">${escapeHtml(cv.contact.email)}</span></a></p>` : ''}
+          ${linkedinTarget ? `<p><a class="inline-flex max-w-full min-w-0 items-center gap-2 font-semibold text-white underline underline-offset-4 print:text-slate-950" href="${escapeHtml(linkedinTarget)}">${iconMarkup(Network, 'h-4 w-4 shrink-0')}<span class="min-w-0 break-all">${escapeHtml(linkedinTarget)}</span></a></p>` : ''}
         </div>
-        ${!qrCodeTarget && cv.contact.qrUrl ? `<p class="mt-3 text-sm text-white print:text-slate-950" role="status">${storedLanguage === 'fr' ? 'L’adresse du QR code est invalide.' : 'The QR code address is invalid.'}</p>` : ''}
       </div>
     </section>
 
@@ -420,36 +406,32 @@ app.innerHTML = `
 `
 
 document.title = `${cv.header.name} — ${cv.header.title}`
+
+const main = document.querySelector('#main-content')
+const printColumns = document.createElement('div')
+printColumns.dataset.cvPrintColumns = ''
+
+for (const [side, sectionIds] of [
+  ['left', ['contact', 'skills', 'languages']],
+  ['right', ['experience', 'education', 'certifications']],
+]) {
+  const column = document.createElement('div')
+  column.dataset.cvPrintColumn = side
+  for (const sectionId of sectionIds) {
+    column.append(document.getElementById(sectionId))
+  }
+  printColumns.append(column)
+}
+
+main.insertBefore(printColumns, main.querySelector(':scope > footer'))
+
 document.querySelectorAll('[data-language]').forEach((button) => {
   button.addEventListener('click', () => {
     window.localStorage.setItem('cv-language', button.dataset.language)
     window.location.reload()
   })
 })
-const qrCodeImage = document.querySelector('#contact-qr')
-const qrCodeReady = qrCodeImage
-  ? QRCode.toDataURL(qrCodeTarget, {
-      errorCorrectionLevel: 'Q',
-      margin: 1,
-      width: 256,
-      color: { dark: '#000000', light: '#ffffff' },
-    }).then(async (dataUrl) => {
-      qrCodeImage.src = dataUrl
-      if (typeof qrCodeImage.decode === 'function') await qrCodeImage.decode()
-    }).catch((error) => {
-      const errorMessage = document.querySelector('#qr-code-error')
-      errorMessage.classList.remove('hidden')
-      errorMessage.textContent = storedLanguage === 'fr'
-        ? 'Le QR code n’a pas pu être généré.'
-        : 'The QR code could not be generated.'
-      console.error('Failed to generate the contact QR code.', error)
-    })
-  : Promise.resolve()
-
-document.querySelector('#print-cv').addEventListener('click', async () => {
-  await qrCodeReady
-  window.print()
-})
+document.querySelector('#print-cv').addEventListener('click', () => window.print())
 
 gsap.registerPlugin(ScrollTrigger)
 

@@ -301,6 +301,9 @@
           }
         }
         next.header.links = Array.isArray(next.header.links) ? next.header.links.filter(isRecord).map((link) => ({ label: localizedText(link.label), href: asText(link.href) })) : []
+        const linkedinHeaderLinks = next.header.links.filter((link) =>
+          `${link.label.fr} ${link.label.en} ${link.href}`.toLocaleLowerCase().includes('linkedin'))
+        next.header.links = next.header.links.filter((link) => !linkedinHeaderLinks.includes(link))
         next.header.photo = isRecord(next.header.photo) ? next.header.photo : null
         if (next.header.photo && !/^data:image\/(?:jpeg|png|webp);base64,[a-z\d+/]+=*$/i.test(asText(next.header.photo.dataUrl))) {
           next.header.photo = null
@@ -336,13 +339,14 @@
           organization: localizedText(item.organization),
           obtainedAt: asMonth(item.obtainedAt, 'date d’obtention'),
         })) : []
+        const contactLinkedin = next.contact.linkedin
+        const linkedinHref = Object.hasOwn(next.contact, 'linkedin')
+          ? (isRecord(contactLinkedin) ? contactLinkedin.href : contactLinkedin)
+          : linkedinHeaderLinks[0]?.href
         next.contact = {
           message: localizedText(next.contact.message),
           email: asText(next.contact.email),
-          qrUrl: Object.hasOwn(next.contact, 'qrUrl') ? asText(next.contact.qrUrl) : 'https://TON-PSEUDO.github.io/mon-cv/',
-          qrAlt: Object.hasOwn(next.contact, 'qrAlt')
-            ? localizedText(next.contact.qrAlt)
-            : { fr: 'Code QR menant au CV en ligne d’Angélique Cornolle', en: 'QR code linking to Angélique Cornolle’s online CV' },
+          linkedin: asText(linkedinHref),
         }
         return next
       }
@@ -592,17 +596,14 @@
           cvData.contact.message[language] = value
           updateData(() => {})
         }, true))
-        for (const [key, label, type] of [
-          ['email', 'E-mail (facultatif)', 'email'],
-          ['qrUrl', 'Adresse du QR code', 'url'],
-        ]) contact.append(makeField(label, cvData.contact[key], (value) => {
-          cvData.contact[key] = value
+        contact.append(makeField('E-mail (facultatif)', cvData.contact.email, (value) => {
+          cvData.contact.email = value
           updateData(() => {})
-        }, false, type))
-        contact.append(makeLocalizedField('Texte alternatif du QR code', cvData.contact.qrAlt, (language, value) => {
-          cvData.contact.qrAlt[language] = value
+        }, false, 'email'))
+        contact.append(makeField('Lien LinkedIn', cvData.contact.linkedin, (value) => {
+          cvData.contact.linkedin = value
           updateData(() => {})
-        }))
+        }, false, 'url'))
         appendGroup('Contact', contact)
 
         const labels = makeElement('div', 'group-content')
@@ -827,6 +828,7 @@
         const contact = section(cvData.labels.contact)
         if (cvData.contact.message) setText(contact, 'p', '', cvData.contact.message)
         if (cvData.contact.email) setText(contact, 'p', '', cvData.contact.email)
+        if (cvData.contact.linkedin) setText(contact, 'p', '', cvData.contact.linkedin)
       }
 
       function saveDraft() {
