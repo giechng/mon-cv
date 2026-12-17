@@ -394,7 +394,6 @@ app.innerHTML = `
         <div class="${qrCodeTarget ? 'grid gap-6 md:grid-cols-[minmax(0,1fr)_10rem] md:items-stretch print:grid-cols-[minmax(0,1fr)_10rem]' : ''}">
           <div class="${qrCodeTarget ? 'md:h-28 md:justify-center md:gap-2 print:h-28 print:justify-center print:gap-2' : ''} flex flex-col">
             ${cv.contact.email && safeLink(`mailto:${cv.contact.email}`) ? `<p class="mt-3 md:mt-0 print:mt-0"><a class="inline-flex max-w-full min-w-0 items-center gap-2 font-semibold text-white underline underline-offset-4 print:text-slate-950" href="${escapeHtml(safeLink(`mailto:${cv.contact.email}`))}">${iconMarkup(Mail, 'h-4 w-4 shrink-0')}<span class="min-w-0 break-all sm:break-normal">${escapeHtml(cv.contact.email)}</span></a></p>` : ''}
-            ${cv.contact.phone && safeLink(`tel:${cv.contact.phone}`) ? `<p class="mt-2 md:mt-0 print:mt-0"><a class="inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4 print:text-slate-950" href="${escapeHtml(safeLink(`tel:${cv.contact.phone}`))}">${iconMarkup(Phone, 'h-4 w-4 shrink-0')}<span>${escapeHtml(cv.contact.phone)}</span></a></p>` : ''}
           </div>
           ${qrCodeTarget ? `
             <div class="mt-6 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left md:mt-0 md:h-28 md:w-40 md:flex-col md:justify-center md:gap-1 md:text-center print:mt-0 print:h-28 print:w-40 print:flex-col print:justify-center print:gap-1 print:break-inside-avoid">
