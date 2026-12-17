@@ -121,14 +121,14 @@ body {
     grid-template-columns: minmax(0, 0.3fr) minmax(0, 0.7fr);
     column-gap: 5mm;
     align-items: start;
-    padding-top: 6.5mm;
+    padding-top: 5mm;
   }
 
   #main-content > [data-cv-print-columns] > [data-cv-print-column] {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 7mm;
+    gap: 6mm;
     grid-area: auto;
   }
 
@@ -158,7 +158,7 @@ body {
     justify-content: flex-start;
     gap: 5mm;
     min-width: 0;
-    padding: 0 0 3mm;
+    padding: 0 0 2.5mm;
     border-bottom: 1px solid #cbd5e1;
   }
 
@@ -187,7 +187,7 @@ body {
     display: block;
     grid-area: cv-identity;
     min-width: 0;
-    padding: 0 0 3mm;
+    padding: 0 0 2.5mm;
     border-bottom: 1px solid #cbd5e1;
   }
 
@@ -386,8 +386,8 @@ body {
   }
 
   #main-content > footer {
-    margin-top: 1mm;
-    padding-top: 2mm;
+    margin-top: 0.5mm;
+    padding-top: 1mm;
     font-size: 8pt;
   }
 
@@ -409,14 +409,28 @@ body {
     visibility: visible !important;
   }
 
-  #main-content [data-education-card] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
   [data-experience-line],
   [data-education-line] {
     display: none !important;
     transform: none !important;
   }
+
+  #education,
+  #education *,
+  #main-content [data-aos],
+  #main-content [data-aos] *,
+  #main-content [data-gsap-reveal],
+  #main-content [data-gsap-reveal] *,
+  #main-content [style*="opacity"],
+  #main-content [style*="visibility"],
+  #main-content [style*="transform"],
+  #main-content [style*="clip-path"] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    clip-path: none !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
 }

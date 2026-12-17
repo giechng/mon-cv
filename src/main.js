@@ -445,7 +445,14 @@ AOS.init({
   disable: prefersReducedMotion,
 })
 
-if (!prefersReducedMotion) {
+const animatedElements = gsap.utils.toArray(
+  '[data-aos], [data-gsap-reveal], [data-experience-line], [data-education-line], [data-education-card]',
+)
+let educationMedia
+
+function setupAnimations() {
+  if (prefersReducedMotion) return
+
   gsap.fromTo(
     '[data-gsap-reveal]',
     { autoAlpha: 0.72, y: 6 },
@@ -471,7 +478,7 @@ if (!prefersReducedMotion) {
   const educationLine = document.querySelector('[data-education-line]')
   const educationCards = gsap.utils.toArray('[data-education-card]')
   if (educationTimeline && educationLine && educationCards.length) {
-    const educationMedia = gsap.matchMedia()
+    educationMedia = gsap.matchMedia()
     educationMedia.add({
       desktop: '(min-width: 1024px)',
       mobile: '(max-width: 1023px)',
@@ -504,3 +511,34 @@ if (!prefersReducedMotion) {
     })
   }
 }
+
+function showFinalAnimationState() {
+  ScrollTrigger.getAll().forEach((trigger) => trigger.kill())
+  educationMedia?.revert()
+  educationMedia = undefined
+  gsap.killTweensOf(animatedElements)
+  gsap.set(animatedElements, {
+    autoAlpha: 1,
+    x: 0,
+    y: 0,
+    scaleX: 1,
+    scaleY: 1,
+    clipPath: 'none',
+    height: 'auto',
+    maxHeight: 'none',
+  })
+}
+
+function restoreAnimations() {
+  gsap.set(animatedElements, {
+    clearProps: 'opacity,visibility,transform,clipPath,height,maxHeight',
+  })
+  AOS.refreshHard()
+  setupAnimations()
+  if (!prefersReducedMotion) ScrollTrigger.refresh()
+}
+
+window.addEventListener('beforeprint', showFinalAnimationState)
+window.addEventListener('afterprint', restoreAnimations)
+
+setupAnimations()
